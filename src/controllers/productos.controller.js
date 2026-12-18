@@ -97,6 +97,30 @@ function eliminarProducto(req, res) {
   }
 }
 
+function guardarFoto(req, res) {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ error: 'No se envió ninguna foto' });
+    }
+    const id = leerId(req.params.id);
+    return res.status(201).json(productosService.guardarFoto(id, req.file));
+  } catch (err) {
+    return responderError(err, res);
+  }
+}
+
+function eliminarFoto(req, res) {
+  try {
+    const id = leerId(req.params.id);
+    if (!id) return res.status(400).json({ error: 'ID inválido' });
+
+    productosService.eliminarFoto(id);
+    return res.status(204).end();
+  } catch (err) {
+    return responderError(err, res);
+  }
+}
+
 module.exports = {
   listarProductos,
   obtenerProducto,
@@ -105,4 +129,6 @@ module.exports = {
   actualizarProducto,
   actualizarActivo,
   eliminarProducto,
+  guardarFoto,
+  eliminarFoto
 };
