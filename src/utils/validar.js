@@ -120,7 +120,17 @@ function leerRangoFechas(query = {}) {
     return { desde, hasta };
 }
 
+function leerLimite(query = {}, limiteDefault = 10, limiteMaximo = 50) {
+    const limiteCrudo = Number(query.limite ?? limiteDefault)
+    if (!Number.isInteger(limiteCrudo) || limiteCrudo < 1) {
+        return { error: 'limite debe ser un entero mayor o igual a 1' }
+    }
+    return { limite: Math.min(limiteCrudo, limiteMaximo) }
+}
 
 
-module.exports = { leerId, leerProducto, leerActivo, leerPaginacion, leerRangoFechas };
+
+
+
+module.exports = { leerId, leerProducto, leerActivo, leerPaginacion, leerRangoFechas, leerLimite };
 
