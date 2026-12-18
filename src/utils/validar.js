@@ -84,7 +84,7 @@ function hoyLocal() {
     const mes = String(fecha.getMonth() + 1).padStart(2, '0')
     const dia = String(fecha.getDate()).padStart(2, '0')
 
-    return `${fecha.getFullYear}-${mes}-${dia}`
+    return `${fecha.getFullYear()}-${mes}-${dia}`
 }
 
 function esFechaValida(texto) {
