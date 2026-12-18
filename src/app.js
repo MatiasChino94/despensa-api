@@ -4,16 +4,17 @@ const morgan = require('morgan');
 const authRoutes = require('./routes/auth.routes')
 const productosRoutes = require('./routes/productos.routes');
 const db = require('./db')
+const path = require('path');
 
 
 const app = express();
 
 
 app.use(cors());          // permite que un front (otro puerto/origen) llame a la API
-app.use(express.json({limit: '1mb'}));  // convierte el body JSON (req.body) en objeto JS
+app.use(express.json({ limit: '1mb' }));  // convierte el body JSON (req.body) en objeto JS
 app.use(morgan('dev'));   // loguea cada request en consola: método, ruta, status
 
-
+app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads')));
 
 app.get('/', (req, res) => {
   res.json({ mensaje: 'API Despensa funcionando' });
