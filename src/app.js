@@ -3,8 +3,10 @@ const cors = require('cors');
 const morgan = require('morgan');
 const authRoutes = require('./routes/auth.routes')
 const productosRoutes = require('./routes/productos.routes');
+const ventasRoutes = require('./routes/ventas.routes');
 const db = require('./db')
 const path = require('path');
+
 
 
 const app = express();
@@ -37,6 +39,7 @@ app.get('/api/health', (req, res) => {
 
 app.use('/api/auth', authRoutes)
 app.use('/api/productos', productosRoutes)
+app.use('/api/ventas', ventasRoutes);
 
 app.use((req, res) => {
   res.status(404).json({ error: 'Ruta no encontrada' });

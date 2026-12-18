@@ -57,27 +57,70 @@ function leerProducto(body) {
 }
 
 function leerActivo(body) {
-  const datos = body || {};
-  if (typeof datos.activo !== 'boolean') {
-    return { error: 'activo debe ser true o false' };
-  }
-  return { activo: datos.activo };
+    const datos = body || {};
+    if (typeof datos.activo !== 'boolean') {
+        return { error: 'activo debe ser true o false' };
+    }
+    return { activo: datos.activo };
 }
 
 function leerPaginacion(query = {}, limiteDefault = 50, limiteMaximo = 100) {
-  const pagina = Number(query.pagina ?? 1);
-  const limiteCrudo = Number(query.limite ?? limiteDefault);
+    const pagina = Number(query.pagina ?? 1);
+    const limiteCrudo = Number(query.limite ?? limiteDefault);
 
-  if (!Number.isInteger(pagina) || pagina < 1) {
-    return { error: 'pagina debe ser un entero mayor o igual a 1' };
-  }
-  if (!Number.isInteger(limiteCrudo) || limiteCrudo < 1) {
-    return { error: 'limite debe ser un entero mayor o igual a 1' };
-  }
+    if (!Number.isInteger(pagina) || pagina < 1) {
+        return { error: 'pagina debe ser un entero mayor o igual a 1' };
+    }
+    if (!Number.isInteger(limiteCrudo) || limiteCrudo < 1) {
+        return { error: 'limite debe ser un entero mayor o igual a 1' };
+    }
 
-  const limite = Math.min(limiteCrudo, limiteMaximo);
-  return { pagina, limite, offset: (pagina - 1) * limite };
+    const limite = Math.min(limiteCrudo, limiteMaximo);
+    return { pagina, limite, offset: (pagina - 1) * limite };
 }
 
-module.exports = { leerId, leerProducto, leerActivo, leerPaginacion };
+function hoyLocal() {
+    const fecha = new Date()
+    const mes = String(fecha.getMonth() + 1).padStart(2, '0')
+    const dia = String(fecha.getDate()).padStart(2, '0')
+
+    return `${fecha.getFullYear()}-${mes}-${dia}`
+}
+
+function esFechaValida(texto) {
+    if (typeof texto !== 'string' || texto.length !== 10) return false
+
+    const partes = texto.split('-').map(Number)
+
+    if (partes.length !== 3 || partes.some((n) => !Number.isInteger(n))) return false
+
+    const [anio, mes, dia] = partes
+    const fecha = new Date(anio, mes - 1, dia)
+
+    return (
+        fecha.getFullYear() === anio &&
+        fecha.getMonth() === mes - 1 &&
+        fecha.getDate() === dia
+    );
+}
+
+function leerRangoFechas(query = {}) {
+    const desde = query.desde ?? hoyLocal();
+    const hasta = query.hasta ?? desde;
+
+    if (!esFechaValida(desde)) {
+        return { error: 'La fecha desde es inválida (formato YYYY-MM-DD)' };
+    }
+    if (!esFechaValida(hasta)) {
+        return { error: 'La fecha hasta es inválida (formato YYYY-MM-DD)' };
+    }
+    if (desde > hasta) {
+        return { error: 'La fecha desde no puede ser mayor que la fecha hasta' };
+    }
+    return { desde, hasta };
+}
+
+
+
+module.exports = { leerId, leerProducto, leerActivo, leerPaginacion, leerRangoFechas };
 
