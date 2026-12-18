@@ -82,7 +82,7 @@ function leerPaginacion(query = {}, limiteDefault = 50, limiteMaximo = 100) {
 function hoyLocal() {
     const fecha = new Date()
     const mes = String(fecha.getMonth() + 1).padStart(2, '0')
-    const dia = String(fecha.getDay()).padStart(2, '0')
+    const dia = String(fecha.getDate()).padStart(2, '0')
 
     return `${fecha.getFullYear}-${mes}-${dia}`
 }
