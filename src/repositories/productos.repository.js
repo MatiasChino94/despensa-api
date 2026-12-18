@@ -82,6 +82,11 @@ function actualizarActivo(id, activo) {
   return obtenerPorId(id);
 }
 
+function actualizarImagen(id, imagenUrl) {
+  db.prepare('UPDATE productos SET imagen_url = ? WHERE id = ?').run(imagenUrl, id);
+  return obtenerPorId(id);
+}
+
 
 module.exports = {
   listar,
@@ -91,4 +96,5 @@ module.exports = {
   insertar,
   actualizar,
   actualizarActivo,
+  actualizarImagen
 };
