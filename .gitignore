@@ -5,3 +5,5 @@ database.db-*
 *.log
 docs/
 uploads/
+backups/
+logs/
