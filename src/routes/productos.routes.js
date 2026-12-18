@@ -8,7 +8,11 @@ const {
   actualizarProducto,
   actualizarActivo,
   eliminarProducto,
+  guardarFoto,
+  eliminarFoto
 } = require('../controllers/productos.controller');
+const { subirFoto } = require('../middleware/upload')
+
 
 const router = express.Router();
 
@@ -24,5 +28,7 @@ router.post('/', crearProducto);
 router.put('/:id', actualizarProducto);
 router.patch('/:id/activo', actualizarActivo);
 router.delete('/:id', eliminarProducto);
+router.post('/:id/foto', subirFoto, guardarFoto);
+router.delete('/:id/foto', eliminarFoto);
 
 module.exports = router;
