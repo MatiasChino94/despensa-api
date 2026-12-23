@@ -6,4 +6,8 @@ function redondear3(valor){
     return Math.round(valor * 1000) / 1000
 }
 
-module.exports = { redondear2, redondear3 }
+function redondear9(valor){
+    return Math.round(valor * 1_000_000_000) / 1_000_000_000
+}
+
+module.exports = { redondear2, redondear3, redondear9 }

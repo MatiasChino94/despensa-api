@@ -1,5 +1,5 @@
 const reportesRepository = require('../repositories/reportes.repository');
-const { redondear2, redondear3 } = require('../utils/dinero');
+const { redondear2, redondear9 } = require('../utils/dinero');
 
 function resumen({ desde, hasta }) {
   const datos = reportesRepository.resumen({ desde, hasta });
@@ -55,7 +55,7 @@ function topProductos({ desde, hasta, limite }) {
       producto_id: fila.producto_id,
       nombre_producto: fila.nombre_producto,
       unidad_venta: fila.unidad_venta,
-      cantidad: redondear3(Number(fila.cantidad || 0)),
+      cantidad: redondear9(Number(fila.cantidad || 0)),
       total: redondear2(Number(fila.total || 0)),
     })),
   };
