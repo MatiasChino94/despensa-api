@@ -3,7 +3,9 @@ const path = require('path');
 const multer = require('multer');
 const { leerId } = require('../utils/validar');
 
-const DESTINO = path.join(__dirname, '..', '..', 'uploads', 'productos');
+const { UPLOADS_PRODUCTOS_DIR } = require('../utils/rutas');
+
+const DESTINO = UPLOADS_PRODUCTOS_DIR;
 fs.mkdirSync(DESTINO, { recursive: true });
 
 const EXTENSIONES = {

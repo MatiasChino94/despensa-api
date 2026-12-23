@@ -93,7 +93,8 @@ function eliminar(id) {
   productosRepository.actualizarActivo(id, false);
 }
 
-const CARPETA_UPLOADS = path.join(__dirname, '..', '..', 'uploads', 'productos');
+const { UPLOADS_PRODUCTOS_DIR } = require('../utils/rutas');
+const CARPETA_UPLOADS = UPLOADS_PRODUCTOS_DIR;
 
 function borrarArchivoPorUrl(url) {
   if (!url) return;

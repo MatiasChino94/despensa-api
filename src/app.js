@@ -9,6 +9,8 @@ const cajaRoutes = require('./routes/caja.routes');
 const { ErrorAplicacion } = require('./utils/error');
 const db = require('./db')
 const path = require('path');
+const fs = require('fs');
+const { UPLOADS_DIR } = require('./utils/rutas');
 
 
 
@@ -19,11 +21,19 @@ app.use(cors());          // permite que un front (otro puerto/origen) llame a l
 app.use(express.json({ limit: '1mb' }));  // convierte el body JSON (req.body) en objeto JS
 if (process.env.NODE_ENV !== 'test') app.use(morgan('dev'));  // loguea cada request en consola: método, ruta, status
 
-app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads')));
+app.use('/uploads', express.static(UPLOADS_DIR));
 
-app.get('/', (req, res) => {
-  res.json({ mensaje: 'API Despensa funcionando' });
-});
+const FRONTEND_DIR = process.env.FRONTEND_DIR;
+const FRONTEND_INDEX = FRONTEND_DIR ? path.join(FRONTEND_DIR, 'index.html') : null;
+const tieneFrontend = Boolean(FRONTEND_INDEX && fs.existsSync(FRONTEND_INDEX));
+
+if (tieneFrontend) {
+  app.use(express.static(FRONTEND_DIR));
+} else {
+  app.get('/', (req, res) => {
+    res.json({ mensaje: 'API Despensa funcionando' });
+  });
+}
 
 app.get('/api/health', (req, res) => {
   try {
@@ -45,6 +55,15 @@ app.use('/api/productos', productosRoutes)
 app.use('/api/ventas', ventasRoutes);
 app.use('/api/reportes', reportesRoutes);
 app.use('/api/caja', cajaRoutes);
+
+if (tieneFrontend) {
+  app.use((req, res, next) => {
+    if (req.method === 'GET' && !req.path.startsWith('/api') && !req.path.startsWith('/uploads')) {
+      return res.sendFile(FRONTEND_INDEX);
+    }
+    return next();
+  });
+}
 
 app.use((req, res) => {
   res.status(404).json({ error: 'Ruta no encontrada' });
