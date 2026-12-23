@@ -176,6 +176,114 @@ describe('ventas', () => {
     assert.equal(res.body.items[0].subtotal, precio * 3);
   });
 
+  it('vende un producto por kg: 250 g se envían como 0.25 kg', async () => {
+    const jamon = await crearProducto(token, {
+      nombre: 'Jamón cocido',
+      precio: 12500,
+      unidad_venta: 'kg',
+    });
+    await abrirCaja(token);
+
+    const res = await request(app)
+      .post('/api/ventas')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        items: [{ producto_id: jamon.id, cantidad: 0.25 }],
+        pagos: [{ metodo: 'transferencia', monto: 3125 }],
+      })
+      .expect(201);
+
+    assert.equal(res.body.total, 3125);
+    assert.equal(res.body.items[0].unidad_venta, 'kg');
+    assert.equal(res.body.items[0].cantidad, 0.25);
+    assert.equal(res.body.items[0].precio_unitario, 12500);
+    assert.equal(res.body.items[0].subtotal, 3125);
+  });
+
+  it('redondea el subtotal por kg recién al final, no por gramo', async () => {
+    const productoPorKg = await crearProducto(token, {
+      nombre: 'Queso rallado',
+      precio: 3499.99,
+      unidad_venta: 'kg',
+    });
+    await abrirCaja(token);
+
+    // 333 g = 0.333 kg -> 3499.99 * 0.333 = 1165.49667 -> 1165.50
+    const res = await request(app)
+      .post('/api/ventas')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        items: [{ producto_id: productoPorKg.id, cantidad: 0.333 }],
+        pagos: [{ metodo: 'transferencia', monto: 1165.5 }],
+      })
+      .expect(201);
+
+    assert.equal(res.body.items[0].subtotal, 1165.5);
+    assert.equal(res.body.total, 1165.5);
+  });
+
+  it('vende en la misma venta productos por unidad y por kg', async () => {
+    const jamon = await crearProducto(token, {
+      nombre: 'Jamón cocido',
+      precio: 12000,
+      unidad_venta: 'kg',
+    });
+    await abrirCaja(token);
+
+    const res = await request(app)
+      .post('/api/ventas')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        items: [
+          { producto_id: producto.id, cantidad: 2 },
+          { producto_id: jamon.id, cantidad: 0.25 },
+        ],
+        pagos: [{ metodo: 'transferencia', monto: precio * 2 + 3000 }],
+      })
+      .expect(201);
+
+    const porUnidad = res.body.items.find((item) => item.producto_id === producto.id);
+    const porKg = res.body.items.find((item) => item.producto_id === jamon.id);
+    assert.equal(porUnidad.unidad_venta, 'unidad');
+    assert.equal(porUnidad.subtotal, precio * 2);
+    assert.equal(porKg.unidad_venta, 'kg');
+    assert.equal(porKg.subtotal, 3000);
+    assert.equal(res.body.total, precio * 2 + 3000);
+  });
+
+  it('el detalle conserva la unidad aunque el producto cambie después', async () => {
+    const jamon = await crearProducto(token, {
+      nombre: 'Jamón cocido',
+      precio: 12500,
+      unidad_venta: 'kg',
+    });
+    await abrirCaja(token);
+
+    const venta = await request(app)
+      .post('/api/ventas')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        items: [{ producto_id: jamon.id, cantidad: 0.25 }],
+        pagos: [{ metodo: 'transferencia', monto: 3125 }],
+      })
+      .expect(201);
+
+    await request(app)
+      .put(`/api/productos/${jamon.id}`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ nombre: 'Jamón cocido', precio: 500, unidad_venta: 'unidad' })
+      .expect(200);
+
+    const consultada = await request(app)
+      .get(`/api/ventas/${venta.body.id}`)
+      .set('Authorization', `Bearer ${token}`)
+      .expect(200);
+
+    assert.equal(consultada.body.items[0].unidad_venta, 'kg');
+    assert.equal(consultada.body.items[0].precio_unitario, 12500);
+    assert.equal(consultada.body.items[0].subtotal, 3125);
+  });
+
   it('idempotencia: reintentar con la misma key devuelve la misma venta', async () => {
     await abrirCaja(token);
 

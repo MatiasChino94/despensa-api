@@ -57,6 +57,19 @@ if (tablaExiste('ventas')) {
 
 if (tablaExiste('productos')) {
   agregarColumnaSiFalta('productos', 'imagen_url', 'TEXT');
+  agregarColumnaSiFalta(
+    'productos',
+    'unidad_venta',
+    "TEXT NOT NULL DEFAULT 'unidad' CHECK (unidad_venta IN ('unidad', 'kg'))"
+  );
+}
+
+if (tablaExiste('venta_detalle')) {
+  agregarColumnaSiFalta(
+    'venta_detalle',
+    'unidad_venta',
+    "TEXT NOT NULL DEFAULT 'unidad' CHECK (unidad_venta IN ('unidad', 'kg'))"
+  );
 }
 
 
@@ -72,6 +85,7 @@ CREATE TABLE IF NOT EXISTS productos (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   nombre TEXT NOT NULL,
   precio REAL NOT NULL CHECK (precio >= 0),
+  unidad_venta TEXT NOT NULL DEFAULT 'unidad' CHECK (unidad_venta IN ('unidad', 'kg')),
   codigo_barras TEXT UNIQUE,
   categoria TEXT,
   imagen_url TEXT,
@@ -110,6 +124,7 @@ CREATE TABLE IF NOT EXISTS venta_detalle (
   producto_id INTEGER NOT NULL REFERENCES productos(id),
   nombre_producto TEXT NOT NULL,
   cantidad REAL NOT NULL CHECK (cantidad > 0),
+  unidad_venta TEXT NOT NULL DEFAULT 'unidad' CHECK (unidad_venta IN ('unidad', 'kg')),
   precio_unitario REAL NOT NULL CHECK (precio_unitario >= 0),
   subtotal REAL NOT NULL CHECK (subtotal >= 0)
 );

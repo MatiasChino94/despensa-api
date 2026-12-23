@@ -48,9 +48,20 @@ function leerProducto(body) {
     const categoria = leerOpcional(datos.categoria, 60, 'La categoría');
     if (categoria.error) return categoria;
 
+    // Si no viene, el servicio conserva la unidad actual al editar o usa 'unidad' al crear.
+    let unidad_venta;
+    const unidadCruda = datos.unidad_venta;
+    if (unidadCruda !== undefined && unidadCruda !== null && unidadCruda !== '') {
+        if (!['unidad', 'kg'].includes(unidadCruda)) {
+            return { error: "La unidad de venta debe ser 'unidad' o 'kg'" };
+        }
+        unidad_venta = unidadCruda;
+    }
+
     return {
         nombre,
         precio: redondear2(precio),
+        unidad_venta,
         codigo_barras: codigo.valor,
         categoria: categoria.valor,
     };

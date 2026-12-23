@@ -164,11 +164,13 @@ function crear({ usuarioId, items, pagos, idempotency_key }) {
       throw new ErrorAplicacion(409, `El producto ${item.producto_id} está dado de baja`);
     }
 
+    // Para productos por kg, cantidad está en kilogramos y el precio es por kg.
     const precio_unitario = redondear2(producto.precio);
     return {
       producto_id: producto.id,
       nombre_producto: producto.nombre,
       cantidad: item.cantidad,
+      unidad_venta: producto.unidad_venta,
       precio_unitario,
       subtotal: redondear2(precio_unitario * item.cantidad),
     };

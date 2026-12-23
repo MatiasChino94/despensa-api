@@ -1,6 +1,6 @@
 const db = require('../db')
 
-const COLUMNAS = 'id, nombre, precio, codigo_barras, categoria, imagen_url, activo, created_at, updated_at';
+const COLUMNAS = 'id, nombre, precio, unidad_venta, codigo_barras, categoria, imagen_url, activo, created_at, updated_at';
 
 function listar({ q, categoria, incluirInactivos, limite, offset }) {
     const condiciones = []
@@ -57,22 +57,23 @@ function obtenerPorCodigo(codigo) {
   );
 }
 
-function insertar({ nombre, precio, codigo_barras, categoria }) {
+function insertar({ nombre, precio, unidad_venta, codigo_barras, categoria }) {
   const resultado = db
     .prepare(
-      'INSERT INTO productos (nombre, precio, codigo_barras, categoria) VALUES (?, ?, ?, ?)'
+      `INSERT INTO productos (nombre, precio, unidad_venta, codigo_barras, categoria)
+       VALUES (?, ?, ?, ?, ?)`
     )
-    .run(nombre, precio, codigo_barras, categoria);
+    .run(nombre, precio, unidad_venta, codigo_barras, categoria);
 
   return obtenerPorId(Number(resultado.lastInsertRowid));
 }
 
-function actualizar(id, { nombre, precio, codigo_barras, categoria }) {
+function actualizar(id, { nombre, precio, unidad_venta, codigo_barras, categoria }) {
   db.prepare(
     `UPDATE productos
-        SET nombre = ?, precio = ?, codigo_barras = ?, categoria = ?
+        SET nombre = ?, precio = ?, unidad_venta = ?, codigo_barras = ?, categoria = ?
       WHERE id = ?`
-  ).run(nombre, precio, codigo_barras, categoria, id);
+  ).run(nombre, precio, unidad_venta, codigo_barras, categoria, id);
 
   return obtenerPorId(id);
 }
