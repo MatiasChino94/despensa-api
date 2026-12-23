@@ -54,6 +54,7 @@ function topProductos({ desde, hasta, limite }) {
     productos: filas.map((fila) => ({
       producto_id: fila.producto_id,
       nombre_producto: fila.nombre_producto,
+      unidad_venta: fila.unidad_venta,
       cantidad: redondear3(Number(fila.cantidad || 0)),
       total: redondear2(Number(fila.total || 0)),
     })),

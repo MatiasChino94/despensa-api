@@ -56,16 +56,27 @@ function obtenerPorCodigo(codigo) {
 
 function crear(datos) {
   try {
-    return normalizarProducto(productosRepository.insertar(datos));
+    return normalizarProducto(
+      productosRepository.insertar({
+        ...datos,
+        unidad_venta: datos.unidad_venta ?? 'unidad',
+      })
+    );
   } catch (err) {
     traducirErrorUnico(err);
   }
 }
 
 function actualizar(id, datos) {
-  obtenerOExcepcion(id);
+  const actual = obtenerOExcepcion(id);
   try {
-    return normalizarProducto(productosRepository.actualizar(id, datos));
+    return normalizarProducto(
+      productosRepository.actualizar(id, {
+        ...datos,
+        // Editar sin enviar unidad_venta no debe convertir un producto por kg en uno por unidad.
+        unidad_venta: datos.unidad_venta ?? actual.unidad_venta,
+      })
+    );
   } catch (err) {
     traducirErrorUnico(err);
   }

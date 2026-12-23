@@ -33,6 +33,61 @@ describe('productos', () => {
     assert.equal(producto.activo, true);
     assert.equal(producto.imagen_url, null);
     assert.equal(producto.precio, 3450);
+    assert.equal(producto.unidad_venta, 'unidad');
+  });
+
+  it('crea un producto por kilogramo con precio por kg', async () => {
+    const producto = await crearProducto(token, {
+      nombre: 'Jamón cocido',
+      precio: 12500,
+      unidad_venta: 'kg',
+    });
+
+    assert.equal(producto.unidad_venta, 'kg');
+    assert.equal(producto.precio, 12500);
+
+    const porCodigo = await request(app)
+      .get(`/api/productos/${producto.id}`)
+      .set('Authorization', `Bearer ${token}`)
+      .expect(200);
+    assert.equal(porCodigo.body.unidad_venta, 'kg');
+  });
+
+  it('rechaza una unidad de venta inválida', async () => {
+    await request(app)
+      .post('/api/productos')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ nombre: 'Producto raro', precio: 100, unidad_venta: 'gramo' })
+      .expect(400);
+
+    await request(app)
+      .post('/api/productos')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ nombre: 'Producto raro', precio: 100, unidad_venta: 1 })
+      .expect(400);
+  });
+
+  it('al editar conserva la unidad si no se envía y permite cambiarla', async () => {
+    const producto = await crearProducto(token, {
+      nombre: 'Jamón cocido',
+      precio: 12500,
+      unidad_venta: 'kg',
+    });
+
+    const sinUnidad = await request(app)
+      .put(`/api/productos/${producto.id}`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ nombre: 'Jamón cocido', precio: 13000 })
+      .expect(200);
+    assert.equal(sinUnidad.body.unidad_venta, 'kg');
+    assert.equal(sinUnidad.body.precio, 13000);
+
+    const cambiado = await request(app)
+      .put(`/api/productos/${producto.id}`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ nombre: 'Jamón cocido', precio: 13000, unidad_venta: 'unidad' })
+      .expect(200);
+    assert.equal(cambiado.body.unidad_venta, 'unidad');
   });
 
   it('rechaza código de barras duplicado con 409', async () => {

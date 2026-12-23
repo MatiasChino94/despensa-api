@@ -102,17 +102,19 @@ function listarTopProductos({ desde, hasta, limite }) {
                  FROM venta_detalle vd2
                  JOIN ventas v2 ON v2.id = vd2.venta_id
                 WHERE vd2.producto_id = vd.producto_id
+                  AND vd2.unidad_venta = vd.unidad_venta
                   AND v2.anulada = 0
                   AND v2.fecha >= ? AND v2.fecha < date(?, '+1 day')
                 ORDER BY v2.fecha DESC, vd2.id DESC
                 LIMIT 1) AS nombre_producto,
+              vd.unidad_venta,
               SUM(vd.cantidad) AS cantidad,
               SUM(vd.subtotal) AS total
          FROM venta_detalle vd
          JOIN ventas v ON v.id = vd.venta_id
         WHERE v.anulada = 0 AND v.fecha >= ? AND v.fecha < date(?, '+1 day')
-        GROUP BY vd.producto_id
-        ORDER BY total DESC, vd.producto_id ASC
+        GROUP BY vd.producto_id, vd.unidad_venta
+        ORDER BY total DESC, vd.producto_id ASC, vd.unidad_venta ASC
         LIMIT ?`
         )
         .all(desdeCompleto, hasta, desdeCompleto, hasta, limite);

@@ -8,8 +8,8 @@ function crear({ metodo_pago, total, caja_apertura_id, idempotency_key, usuario_
   );
   const insertarDetalle = db.prepare(
     `INSERT INTO venta_detalle
-       (venta_id, producto_id, nombre_producto, cantidad, precio_unitario, subtotal)
-     VALUES (?, ?, ?, ?, ?, ?)`
+       (venta_id, producto_id, nombre_producto, cantidad, unidad_venta, precio_unitario, subtotal)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`
   );
   const insertarPago = db.prepare(
     `INSERT INTO venta_pagos (venta_id, metodo, monto, monto_recibido, vuelto)
@@ -32,6 +32,7 @@ function crear({ metodo_pago, total, caja_apertura_id, idempotency_key, usuario_
         detalle.producto_id,
         detalle.nombre_producto,
         detalle.cantidad,
+        detalle.unidad_venta,
         detalle.precio_unitario,
         detalle.subtotal
       );
@@ -63,7 +64,7 @@ function obtenerPorId(id) {
 
   const items = db
     .prepare(
-      `SELECT producto_id, nombre_producto, cantidad, precio_unitario, subtotal
+      `SELECT producto_id, nombre_producto, cantidad, unidad_venta, precio_unitario, subtotal
          FROM venta_detalle
         WHERE venta_id = ?
         ORDER BY id`

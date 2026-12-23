@@ -110,8 +110,46 @@ describe('reportes', () => {
     assert.equal(res.body.productos.length, 1);
     assert.equal(res.body.productos[0].producto_id, producto.id);
     assert.equal(res.body.productos[0].nombre_producto, 'Yerba 1 kg');
+    assert.equal(res.body.productos[0].unidad_venta, 'unidad');
     assert.equal(res.body.productos[0].cantidad, 4);
     assert.equal(res.body.productos[0].total, 13800);
+  });
+
+  it('top-productos separa las ventas por unidad y por kg del mismo producto', async () => {
+    await vender([{ metodo: 'transferencia', monto: 6900 }], 2);
+
+    await request(app)
+      .put(`/api/productos/${producto.id}`)
+      .set('Authorization', auth())
+      .send({ nombre: 'Yerba 1 kg', precio: 10000, unidad_venta: 'kg' })
+      .expect(200);
+
+    await request(app)
+      .post('/api/ventas')
+      .set('Authorization', auth())
+      .send({
+        items: [{ producto_id: producto.id, cantidad: 0.25 }],
+        pagos: [{ metodo: 'transferencia', monto: 2500 }],
+      })
+      .expect(201);
+
+    const res = await request(app)
+      .get(`/api/reportes/top-productos?${RANGO}`)
+      .set('Authorization', auth())
+      .expect(200);
+
+    assert.equal(res.body.productos.length, 2);
+
+    const porUnidad = res.body.productos.find((fila) => fila.unidad_venta === 'unidad');
+    const porKg = res.body.productos.find((fila) => fila.unidad_venta === 'kg');
+
+    assert.equal(porUnidad.producto_id, producto.id);
+    assert.equal(porUnidad.cantidad, 2);
+    assert.equal(porUnidad.total, 6900);
+
+    assert.equal(porKg.producto_id, producto.id);
+    assert.equal(porKg.cantidad, 0.25);
+    assert.equal(porKg.total, 2500);
   });
 
   it('top-productos respeta limite y lo acota a 50', async () => {
