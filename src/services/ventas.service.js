@@ -2,7 +2,7 @@ const productosRepository = require('../repositories/productos.repository');
 const ventasRepository = require('../repositories/ventas.repository');
 const cajaRepository = require('../repositories/caja.repository');
 const { ErrorAplicacion } = require('../utils/error');
-const { redondear2, redondear3 } = require('../utils/dinero');
+const { redondear2, redondear9 } = require('../utils/dinero');
 
 const METODOS_PAGO = ['efectivo', 'tarjeta', 'transferencia'];
 const METODOS_VENTA = [...METODOS_PAGO, 'mixto'];
@@ -58,13 +58,13 @@ function agruparItems(itemsCrudos) {
       throw new ErrorAplicacion(400, 'cantidad debe ser un número mayor a 0');
     }
 
-    const cantidad = redondear3(item.cantidad);
+    const cantidad = redondear9(item.cantidad);
     if (cantidad <= 0) {
-      throw new ErrorAplicacion(400, 'cantidad debe tener hasta 3 decimales y ser mayor a 0');
+      throw new ErrorAplicacion(400, 'cantidad debe ser mayor a 0');
     }
 
     const anterior = porProducto.get(productoId) || 0;
-    porProducto.set(productoId, redondear3(anterior + cantidad));
+    porProducto.set(productoId, redondear9(anterior + cantidad));
   }
 
   return [...porProducto.entries()].map(([producto_id, cantidad]) => ({

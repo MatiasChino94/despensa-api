@@ -152,6 +152,33 @@ describe('reportes', () => {
     assert.equal(porKg.total, 2500);
   });
 
+  it('top-productos conserva cantidades de hasta 9 decimales', async () => {
+    const productoPorKg = await crearProducto(token, {
+      nombre: 'Mercadería por kg',
+      precio: 7000,
+      unidad_venta: 'kg',
+    });
+
+    await request(app)
+      .post('/api/ventas')
+      .set('Authorization', auth())
+      .send({
+        items: [{ producto_id: productoPorKg.id, cantidad: 0.142857143 }],
+        pagos: [{ metodo: 'transferencia', monto: 1000 }],
+      })
+      .expect(201);
+
+    const res = await request(app)
+      .get(`/api/reportes/top-productos?${RANGO}`)
+      .set('Authorization', auth())
+      .expect(200);
+
+    assert.equal(res.body.productos.length, 1);
+    assert.equal(res.body.productos[0].producto_id, productoPorKg.id);
+    assert.equal(res.body.productos[0].cantidad, 0.142857143);
+    assert.equal(res.body.productos[0].total, 1000);
+  });
+
   it('top-productos respeta limite y lo acota a 50', async () => {
     await sembrar();
 
