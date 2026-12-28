@@ -3,7 +3,7 @@ node_modules/
 database.db
 database.db-*
 *.log
-docs/
+/docs/
 uploads/
 backups/
 logs/

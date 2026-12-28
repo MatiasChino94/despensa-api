@@ -10,6 +10,8 @@ const { ErrorAplicacion } = require('./utils/error');
 const db = require('./db')
 const path = require('path');
 const fs = require('fs');
+const swaggerUi = require('swagger-ui-express');
+const openapiSpec = require('./docs/openapi');
 const { UPLOADS_DIR } = require('./utils/rutas');
 
 
@@ -49,6 +51,21 @@ app.get('/api/health', (req, res) => {
     return res.status(500).json({ estado: 'error', db: 'error' });
   }
 });
+
+app.get('/api/docs.json', (req, res) => {
+  res.json(openapiSpec);
+});
+
+app.use(
+  '/api/docs',
+  swaggerUi.serve,
+  swaggerUi.setup(openapiSpec, {
+    customSiteTitle: 'API Despensa — Swagger',
+    swaggerOptions: {
+      persistAuthorization: true,
+    },
+  })
+);
 
 app.use('/api/auth', authRoutes)
 app.use('/api/productos', productosRoutes)
